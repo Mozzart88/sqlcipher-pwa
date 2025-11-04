@@ -1,4 +1,4 @@
-import sqlite3InitModule from '@sqlite.org/sqlite-wasm'
+import sqlite3InitModule from '../sqlite-wasm'
 
 onmessage = async (_) => {
   try {
@@ -13,6 +13,8 @@ onmessage = async (_) => {
     db.exec(
       'drop table if exists test'
     )
+    const version = db.selectObject('pragma cipher_version')
+    postMessage(version)
     db.exec('create table test (id number, value text)')
     db.exec(`insert into test (id, value) values (1, 'some')`)
     const data = db.selectObjects('select * from test')
