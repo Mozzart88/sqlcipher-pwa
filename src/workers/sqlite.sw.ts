@@ -10,6 +10,7 @@ onmessage = async (_) => {
     if (sqlite3.oo1.OpfsDb === undefined)
       throw new Error('Opfs is not supported')
     const db = new sqlite3.oo1.OpfsDb('db.sqlite', 'ct')
+    db.exec(`pragma key = 'key'`)
     db.exec(
       'drop table if exists test'
     )
