@@ -15,6 +15,7 @@ onmessage = async (_) => {
     )
     const version = db.selectObject('pragma cipher_version')
     postMessage(version)
+    db.exec(`pragma key = 'key'`)
     db.exec('create table test (id number, value text)')
     db.exec(`insert into test (id, value) values (1, 'some')`)
     const data = db.selectObjects('select * from test')
