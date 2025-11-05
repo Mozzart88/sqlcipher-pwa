@@ -1,11 +1,19 @@
 import sqlite3InitModule, { type Sqlite3Static } from '../sqlite-wasm'
 
+const encryptTemplate = (sqlite: Sqlite3Static) => {
+  const db = new sqlite.oo1.OpfsDb('template.sqlite', 'ct')
+  db.exec(`attach database 'db.sqlite' as encrypted key 'key'`)
+  db.exec(`select sqlcipher_export('encrypted')`)
+  db.exec('detach database encrypted')
+  db.close()
+}
 const importDB = async (sqlite: Sqlite3Static) => {
   const res = await fetch('/template.sqlite', { cache: 'no-cache' })
   if (!res.ok)
     throw new Error(`Fail to fech template.db: ${res.status} - ${res.statusText}`)
   const data = await res.bytes()
-  await sqlite.oo1.OpfsDb.importDb('db.sqlite', data)
+  await sqlite.oo1.OpfsDb.importDb('template.sqlite', data)
+  encryptTemplate(sqlite)
 }
 
 onmessage = async (_) => {
@@ -19,7 +27,7 @@ onmessage = async (_) => {
       throw new Error('Opfs is not supported')
     await importDB(sqlite3)
     const db = new sqlite3.oo1.OpfsDb('db.sqlite', 'ct')
-    db.exec(`pragma key = 'Key'`)
+    db.exec(`pragma key = 'key'`)
     const data = db.selectObjects('select * from test')
     db.close()
     postMessage(data)
