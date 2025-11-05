@@ -22,9 +22,20 @@ async function removeDB(setState: React.Dispatch<React.SetStateAction<string>>) 
   setState('DB removed')
 }
 
+async function listFiles(setState: React.Dispatch<React.SetStateAction<string>>) {
+  setState('...')
+  const dir = await navigator.storage.getDirectory()
+  // @ts-ignore
+  for await (let name of dir.keys()) {
+    console.log(name)
+  }
+  setState('List Files')
+}
+
 function App() {
   const [downloadDBState, setDownloadState] = useState('Download DB')
   const [removeDBState, setRemoveDBState] = useState('RemoveDB')
+  const [listFilesState, setListFilesState] = useState('List Files')
 
   return (
     <>
@@ -34,6 +45,9 @@ function App() {
         </button>
         <button onClick={() => removeDB(setRemoveDBState)}>
           {removeDBState}
+        </button>
+        <button onClick={() => listFiles(setListFilesState)}>
+          {listFilesState}
         </button>
       </div>
     </>
