@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import Storage from './components/Storage'
 
 async function downloadDB(setState: React.Dispatch<React.SetStateAction<string>>) {
   setState('...')
@@ -39,6 +40,7 @@ function App() {
 
   return (
     <>
+      <Storage />
       <div className="card">
         <button onClick={() => downloadDB(setDownloadState)}>
           {downloadDBState}
