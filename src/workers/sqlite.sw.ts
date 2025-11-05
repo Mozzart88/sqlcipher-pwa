@@ -1,6 +1,15 @@
 import sqlite3InitModule, { type Sqlite3Static } from '../sqlite-wasm'
 
-const encryptTemplate = (sqlite: Sqlite3Static) => {
+const deleteDBFile = async (file: string) => {
+  const dir = await navigator.storage.getDirectory()
+  // @ts-ignore
+  for await (let name of dir.keys()) {
+    if (name === file)
+      dir.removeEntry(name)
+  }
+}
+const encryptTemplate = async (sqlite: Sqlite3Static) => {
+  await deleteDBFile('db.sqlite')
   const db = new sqlite.oo1.OpfsDb('template.sqlite', 'ct')
   db.exec(`attach database 'db.sqlite' as encrypted key 'key'`)
   db.exec(`select sqlcipher_export('encrypted')`)
@@ -14,6 +23,7 @@ const importDB = async (sqlite: Sqlite3Static) => {
   const data = await res.bytes()
   await sqlite.oo1.OpfsDb.importDb('template.sqlite', data)
   encryptTemplate(sqlite)
+  await deleteDBFile('template.sqlite')
 }
 
 onmessage = async (_) => {
